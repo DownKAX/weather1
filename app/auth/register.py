@@ -8,7 +8,7 @@ from app.auth.models import Tokens, Session
 from app.api.models.users import User, RegistrationForm
 from app.auth.security import  get_tokens, check_session, verification_stamp, validate_token
 from app.auth.dependencies import *
-from app.auth.redis_repository import get_session
+from app.auth.redis_repository import get_session_in_redis
 
 
 auth = APIRouter(prefix='/register')
@@ -47,7 +47,7 @@ async def check_token(request: Request, response: Response, useragent: useragent
 @auth.post('/update_tokens')
 async def update_tokens(request: Request, response: Response, useragent: str) -> Tokens:
     tokens: Tokens = await get_tokens(request)
-    session_in_redis: Session = await get_session(tokens.refresh_token)
+    session_in_redis: Session = await get_session_in_redis(tokens.refresh_token)
     if session_in_redis:
         await check_session(useragent, session_in_redis)
         tokens: Tokens = await verification_stamp(session_in_redis.user, response, useragent)

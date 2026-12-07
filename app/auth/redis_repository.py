@@ -8,7 +8,7 @@ async def add_session(user: str, refresh_token: str, session: Session):
     await r.hset(user, refresh_token, session.model_dump_json())
     await r.hset('refresh_tokens', refresh_token, user)
 
-async def get_session(refresh_token: str) -> Session:
+async def get_session_in_redis(refresh_token: str) -> Session:
     """Returns the session to compare UserAgent, stored in redis, with current UserAgent to get new refresh token"""
     r = await get_redis()
     username = await r.hget('refresh_tokens', refresh_token)

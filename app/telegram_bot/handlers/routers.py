@@ -4,10 +4,9 @@ from aiogram.fsm.context import FSMContext
 from aiogram import types
 from aiogram.fsm.state import StatesGroup, State
 from aiogram.types import FSInputFile
-from httpx import AsyncClient
 
 from app.middleware.middleware import logger
-from app.telegram_bot.handlers.dependecies import user_dependency, cities_dependency
+from app.telegram_bot.handlers.dependecies import user_dependency, cities_dependency, client
 from app.telegram_bot.keyboards.common_keyboards import weather_markup
 import os
 
@@ -21,17 +20,16 @@ async def today(message: types.Message,
                 user_service: user_dependency):
     city_id = await user_service.select_user({'telegram_id': message.from_user.id}, return_value='city_id')
     body = {'city_id': city_id, 'forecast_range': message.text}
-    async with AsyncClient() as client:
-        environment = os.getenv('ENVIRONMENT', 'localhost')
-        forecast = await client.post(f'http://{environment}:80/user/get_forecast', data=body, timeout=10)
-        if forecast.status_code == 200:
-            forecast = forecast.json().get('forecast')
-            weather_plot = FSInputFile(forecast)
-            await message.answer_photo(photo=weather_plot)
-        else:
-            await message.answer(text='Ошибка при получении погодных данных')
-            logger.info(forecast.text)
-            logger.info(f" status_code: {forecast.status_code}\n")
+    environment = os.getenv('ENVIRONMENT', 'localhost')
+    forecast = await client.post(f'http://{environment}:80/user/get_forecast', data=body, timeout=10)
+    if forecast.status_code == 200:
+        forecast = forecast.json().get('forecast')
+        weather_plot = FSInputFile(forecast)
+        await message.answer_photo(photo=weather_plot)
+    else:
+        await message.answer(text='Ошибка при получении погодных данных')
+        logger.info(forecast.text)
+        logger.info(f" status_code: {forecast.status_code}\n")
 
 
 async def change_city(message: types.Message, state: FSMContext):

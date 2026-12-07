@@ -17,7 +17,6 @@ async def fill_db():
                 try:
                     await uow.city_model.add_one({'city_name': x['Город'], 'latitude': float(x['Широта']), 'longitude': float(x['Долгота']), 'timezone': int((t := x['Часовой пояс'])[t.find("C") +1:])})
                 except sqlalchemy.exc.IntegrityError:
-                    print('1')
                     await uow.rollback()
             else:
                 print('Города успешно записаны в базу данных')

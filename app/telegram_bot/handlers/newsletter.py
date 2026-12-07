@@ -22,3 +22,4 @@ async def news_accept(callback_data: types.CallbackQuery, user_service: user_dep
     else:
         await user_service.update_data(col_name='telegram_id', col_value=callback_data.from_user.id, data={'newsletter': True})
         await callback_data.answer(text='Вы подписались на рассылку, теперь вы будете получать её каждый день в 7:00 по вашему времени')
+

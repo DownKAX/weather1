@@ -24,18 +24,18 @@ class ForecastAPI:
         self.weather_vars = ("temperature_2m", "relative_humidity_2m", "precipitation", "precipitation_probability",
                              "cloud_cover", "surface_pressure", "wind_speed_10m",
                              "wind_direction_10m")
+        self.client = httpx.AsyncClient(timeout=60)
 
     async def get_external_data(self, latitude: float, longitude: float) -> tuple[list, dict]:
         forecast_url_params = {'latitude': latitude, 'longitude': longitude, 'hourly': self.weather_vars}
-        async with httpx.AsyncClient(timeout=60) as client:
-            forecast_uvi = await client.get(self.uvi_url, params=forecast_url_params)
-            forecast_weather = await client.get(self.weather_url, params=forecast_url_params)
+        forecast_uvi = await self.client.get(self.uvi_url, params=forecast_url_params)
+        forecast_weather = await self.client.get(self.weather_url, params=forecast_url_params)
 
-            if forecast_weather.status_code != 200:
-                raise HTTPException(detail="Weather external service is not responding", status_code=403)
+        if forecast_weather.status_code != 200:
+            raise HTTPException(detail="Weather external service is not responding", status_code=403)
 
-            if forecast_uvi.status_code != 200:
-                raise HTTPException(detail="UVI external service is not responding", status_code=403)
+        if forecast_uvi.status_code != 200:
+            raise HTTPException(detail="UVI external service is not responding", status_code=403)
 
         forecast_uvi: list = forecast_uvi.json()['forecast']  # [{'time': '2025-07-22T17:00:00Z', 'uvi': 0}, ...]
         forecast_weather.encoding = 'cp1251'
